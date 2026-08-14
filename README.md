@@ -1,110 +1,126 @@
-# Smart Parking Ultrasonic Embedded System
+# Smart Parking System using Ultrasonic Sensors
 
-An IoT-enabled smart parking slot monitoring and automatic barrier control system implemented using the ESP32 microcontroller, Wokwi Simulator, and PlatformIO.
+A parking slot monitoring system built on ESP32, simulated in Wokwi and developed using PlatformIO.
+
+---
 
 ## Overview
-This project implements a complete smart parking management system. It monitors four parking bays using HC-SR04 ultrasonic sensors. Local visual indicators (dual Green/Red LEDs) and an SSD1306 OLED screen provide immediate feedback to drivers. An active buzzer alerts drivers when all spots are occupied, and a servo motor operates the entrance gate barrier. Additionally, the ESP32 operates as a web server, hosting a real-time web portal accessible via any local web browser.
+
+This is a smart parking system for a 4-slot parking lot. Each slot has an HC-SR04 ultrasonic sensor that checks if a car is parked there. LEDs show whether a slot is free or occupied, an OLED screen shows how many slots are free, and a buzzer goes off when the lot is completely full. The ESP32 also runs a small web page so the parking status can be checked from a phone or laptop on the same network.
+
+I built and tested this entirely in the Wokwi simulator using PlatformIO.
 
 ---
 
 ## Features
-- **Real-Time Bay Monitoring**: Continuous measurement of 4 individual parking bays.
-- **Visual Feedback**: A pair of LEDs (Green for Free, Red for Occupied) per bay, and a 128x64 OLED displaying availability count and state.
-- **Embedded Web Server**: A lightweight web page served on port 80 with auto-refreshes every 3 seconds to monitor slot occupancy from remote devices.
-- **Automated Barrier Control**: Gate opening simulation with a Servo motor (rotates to 90 degrees on entry if parking is available).
-- **Audio Capacity Alarm**: Sound alert from a buzzer when parking is completely full.
-- **Debounced Sensor Input**: Signal processing to avoid false occupancy triggers from temporary obstructions or sensor reading noise.
+
+- Monitors 4 parking slots continuously using ultrasonic sensors
+- Green/Red LED for each slot (green = free, red = occupied)
+- OLED display shows free slot count and status of each slot
+- Buzzer sounds when all slots are occupied
+- Simple web page shows live parking status
+- Sensor readings are averaged to avoid false triggers
 
 ---
 
-## Folder Structure
-The repository is organized as follows:
+## Project Structure
+
 ```
 Smart-Parking-Ultrasonic-Embedded-System/
-├── platformio.ini               # PlatformIO Project Configuration
-├── wokwi.toml                   # Wokwi VS Code Simulator settings (root)
-├── diagram.json                 # Wokwi circuit diagram definitions (root)
-├── src/
-│   └── main.cpp                 # Main C++ source code (PlatformIO)
-├── arduino_code/
-│   └── smart_parking.ino        # Identical Arduino IDE source sketch
-├── simulation/
-│   ├── diagram.json             # Reference copy of the circuit diagram
-│   └── wokwi.toml               # Reference copy of simulation settings
-├── circuit_diagram/             # Contains circuit schematic diagrams
-├── data/                        # Directory for project data assets
-├── test_cases/
-│   └── test_cases.md            # Markdown test cases and results matrix
-├── outputs/                     # Build logs and compiler outputs
-├── screenshots/                 # Captured simulation screenshots
-├── reports/
-│   └── project_report.md        # Technical project documentation report
-├── docs/                        # Project user manuals or guides
-├── README.md                    # Project overview and instructions
-└── .gitignore                   # Project git ignore list
-```
+├── .pio/                        # PlatformIO build artifacts (auto-generated)
+├── .vscode/                     # VS Code workspace settings
+├── arduino_code/                # Reference Arduino sketches
+├── circuit_diagram/             # Wiring diagrams and schematics
+├── data/                        # Raw sensor data or test logs
+├── docs/                        # Documentation and notes
+├── outputs/                     # Compiled outputs and binaries
+├── reports/                     # Project reports and write-ups
+├── screenshots/                 # Wokwi simulation screenshots
+├── simulation/                  # Wokwi simulation files
+├── src/                         # Main PlatformIO source code
+│   └── main.cpp                 # Core application logic
+├── test_cases/                  # Test scripts and test documentation
+├── .gitignore                   # Git ignore rules
+├── compile_commands.json        # Compilation database (auto-generated)
+├── diagram.json                 # Wokwi circuit diagram
+├── platformio.ini               # PlatformIO project configuration
+├── README.md                    # Project documentation
+└── wokwi.toml                   # Wokwi simulator configuration
 
 ---
 
 ## Pin Connections
 
-### 1. Sensors and OLED (I2C)
-- **OLED SSD1306**: SDA ──► ESP32 GPIO 21, SCL ──► ESP32 GPIO 22, VCC ──► 3.3V, GND ──► GND.1
-- **Ultrasonic 1 (Slot 1)**: TRIG ──► GPIO 5, ECHO ──► GPIO 17, VCC ──► 5V, GND ──► GND.2
-- **Ultrasonic 2 (Slot 2)**: TRIG ──► GPIO 16, ECHO ──► GPIO 4, VCC ──► 5V, GND ──► GND.2
-- **Ultrasonic 3 (Slot 3)**: TRIG ──► GPIO 27, ECHO ──► GPIO 26, VCC ──► 5V, GND ──► GND.3
-- **Ultrasonic 4 (Slot 4)**: TRIG ──► GPIO 25, ECHO ──► GPIO 33, VCC ──► 5V, GND ──► GND.3
+### Sensors and Display (I2C)
 
-### 2. Actuators and Indicators
-- **Gate Servo**: PWM Control ──► GPIO 18, V+ ──► 5V, GND ──► GND.1
-- **Alert Buzzer**: Signal (+) ──► GPIO 19, GND (-) ──► GND.2
-- **Slot 1 LEDs**: Green ──► GPIO 12, Red ──► GPIO 2 (both via 220Ω resistors)
-- **Slot 2 LEDs**: Green ──► GPIO 14, Red ──► GPIO 13 (both via 220Ω resistors)
-- **Slot 3 LEDs**: Green ──► GPIO 32, Red ──► GPIO 23 (both via 220Ω resistors)
-- **Slot 4 LEDs**: Green ──► GPIO 15, Red ──► GPIO 0 (both via 220Ω resistors)
+| Component | Pin | ESP32 Pin |
+|---|---|---|
+| OLED Display | SDA / SCL | GPIO 21 / GPIO 22 |
+| Sensor - Slot 1 | TRIG / ECHO | GPIO 5 / GPIO 17 |
+| Sensor - Slot 2 | TRIG / ECHO | GPIO 16 / GPIO 4 |
+| Sensor - Slot 3 | TRIG / ECHO | GPIO 27 / GPIO 26 |
+| Sensor - Slot 4 | TRIG / ECHO | GPIO 25 / GPIO 33 |
+
+### LEDs and Buzzer
+
+| Component | ESP32 Pin |
+|---|---|
+| Buzzer | GPIO 19 |
+| Slot 1 LEDs (Green / Red) | GPIO 12 / GPIO 2 |
+| Slot 2 LEDs (Green / Red) | GPIO 14 / GPIO 13 |
+| Slot 3 LEDs (Green / Red) | GPIO 32 / GPIO 23 |
+| Slot 4 LEDs (Green / Red) | GPIO 15 / GPIO 0 |
+
+All LEDs are connected with a 220Ω resistor.
 
 ---
 
-## Prerequisites & Installation
+## Setup
 
-To compile and run the project locally, install the following:
-1. **VS Code** with the **PlatformIO IDE** extension.
-2. **Wokwi Simulator** extension for VS Code.
-
-### Compilation steps:
-1. Open the folder `Smart-Parking-Ultrasonic-Embedded-System/` in VS Code.
-2. PlatformIO will automatically configure the project and fetch the required library dependencies:
-   - `adafruit/Adafruit SSD1306`
-   - `adafruit/Adafruit GFX Library`
-3. Click the PlatformIO **Build** checkmark on the bottom status bar, or run in the terminal:
-   ```bash
+1. Install VS Code (or Antigravity IDE) with the PlatformIO extension.
+2. Install the Wokwi Simulator extension.
+3. Open the project folder. PlatformIO will download the required libraries:
+   - adafruit/Adafruit SSD1306
+   - adafruit/Adafruit GFX Library
+4. Build the project:
+```bash
    pio run
-   ```
+```
 
 ---
 
-## Simulation Setup
+## Running the Simulation
 
-### Running in Wokwi (VS Code Extension):
-1. Ensure the project builds successfully (`.pio/build/esp32dev/firmware.bin` exists).
-2. Open [diagram.json](file:///d:/Project1/Smart-Parking-Ultrasonic-Embedded-System/diagram.json) in VS Code.
-3. Click the "Play" button or press `F1` and select `Wokwi: Start Simulator`.
-4. While the simulation is running:
-   - Click on any **HC-SR04** sensor and drag the slider to simulate parking a vehicle.
-   - Adjust the distance below **35 cm** to simulate slot occupancy.
-   - Observe the LED indicator toggle, the OLED display refresh, and the gate barrier servo react.
+1. Make sure the build was successful (`.pio/build/esp32dev/firmware.bin` should exist).
+2. Open the `diagram.json` file at the root of the project.
+3. Click Play, or press F1 and select "Wokwi: Start Simulator".
+4. Once it's running:
+   - Click on a sensor and drag its slider.
+   - Move it below 35 cm to simulate a car parking.
+   - The matching LED turns red, the OLED count drops, and the buzzer beeps once all 4 slots are full.
+   - Move the sensor back out to free up the slot again.
 
-### Web Server Demonstration:
-1. When running the simulator, Wokwi spins up a virtual WiFi connection.
-2. Connect to the virtual WiFi AP (or note the IP outputted in the Wokwi terminal/serial console).
-3. Access the IP address in your browser to view the HTML parking dashboard.
+### Web Page
+
+When the simulation starts, Wokwi connects to a virtual WiFi network. The IP address is printed in the serial console. Open that IP in a browser to see the live parking status.
+
+---
+
+## Testing
+
+Test cases and results are documented in `test_cases/test_cases.md`. Screenshots from testing are saved in `screenshots/`.
 
 ---
 
 ## License
-This project is licensed under the MIT License. Feel free to modify and distribute it.
+
+This project is licensed under the MIT License.
 
 ---
 
 ## Author
-Created by **Antigravity AI**, pairs-programmed and finalized in collaboration with the **User**.
+
+Kishan GK
+
+
+
