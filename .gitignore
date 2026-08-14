@@ -1,0 +1,16 @@
+# PlatformIO local build folders
+.pio/
+.pioenvs/
+.piolibdeps/
+
+# VS Code environment configurations
+.vscode/
+
+# Compiled files
+*.o
+*.d
+*.bin
+*.elf
+
+# Local configuration overrides
+private_config.ini
