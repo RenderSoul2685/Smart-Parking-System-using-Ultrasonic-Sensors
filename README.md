@@ -46,7 +46,7 @@ Smart-Parking-Ultrasonic-Embedded-System/
 ├── platformio.ini               # PlatformIO project configuration
 ├── README.md                    # Project documentation
 └── wokwi.toml                   # Wokwi simulator configuration
-
+---
 ---
 
 ## Pin Connections
